@@ -1,7 +1,7 @@
 [project]
 site_name = "Python for Ruby Devs"
 site_description = "I know how to do it in Ruby. How the heck do I do it in Python?"
-site_url = "https://sehgalmayank001.github.io/python-for-ruby-devs/"
+site_url = "https://python.agnosticlogic.com/"
 repo_url = "https://github.com/sehgalmayank001/python-for-ruby-devs"
 extra_css = ["stylesheets/extra.css"]
 nav = [
