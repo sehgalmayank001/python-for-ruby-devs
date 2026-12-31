@@ -3,7 +3,7 @@
 I know how to do it in Ruby. How the heck do I do it in Python?
 
 My notes from learning Python as a Ruby developer, published at
-https://python.agnosticlogic.com/
+https://python-for-ruby-devs.agnosticlogic.com/
 
 ## Run locally
 
