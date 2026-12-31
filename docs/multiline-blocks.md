@@ -1,6 +1,6 @@
 # Multiline Blocks
 
-**Great question!** Ruby's multiline blocks with `do...end` are one of its most elegant features. Python handles this differently but achieves similar results.
+Ruby's multiline blocks with `do...end` are one of its most elegant features. Python handles this differently but achieves similar results.
 
 ## 🧱 Ruby Multiline Blocks
 
@@ -146,9 +146,9 @@ for processed_user in process_users_generator(users):
   pass
 ```
 
-## 🎯 In Your FastAPI Codebase
+## 🎯 In FastAPI
 
-Looking at your actual patterns, here's how multiline processing typically appears:
+Here's how multiline processing typically looks:
 
 <div class="grid side-by-side" markdown>
 
@@ -187,7 +187,7 @@ end
 
 <div markdown>
 
-```python title="Python - your actual FastAPI style"
+```python title="Python - FastAPI style"
 async def process_conversations(conversations: list[dict]):
   """Process multiple conversations with AI responses"""
   for conversation in conversations:
@@ -201,7 +201,7 @@ async def process_conversations(conversations: list[dict]):
       
       await update_conversation_status(conversation['id'], 'processed')
 
-# Usage in your FastAPI endpoint
+# Usage in a FastAPI endpoint
 @router.post("/process-conversations")
 async def process_conversations_endpoint(
   conversation_ids: list[str],
@@ -222,7 +222,7 @@ async def process_conversations_endpoint(
 
 ### Pydantic Validation (Replaces Ruby Block Validation):
 
-```python title="Python - your Pydantic models handle complex validation"
+```python title="Python - Pydantic models handle complex validation"
 class UserCreateRequest(BaseModel):
   email: EmailStr
   full_name: str = Field(..., min_length=1, max_length=255)
@@ -246,7 +246,7 @@ class UserCreateRequest(BaseModel):
       return ' '.join(word.capitalize() for word in v.split())
 ```
 
-## ⚡ Async Processing (Your FastAPI Specialty)
+## ⚡ Async Processing
 
 <div class="grid side-by-side" markdown>
 
@@ -278,7 +278,7 @@ end
 
 <div markdown>
 
-```python title="Python - async processing with your FastAPI patterns"
+```python title="Python - async processing with asyncio"
 async def process_users_async(users: list[dict]):
   """Process users with concurrent operations"""
   for user in users:
@@ -318,7 +318,7 @@ async def process_all_users_concurrent(users: list[dict]):
 | `items.map do...end` | List comprehension or `map()` | Transformation |
 | Complex block logic | Separate function + for loop | Complex processing |
 | Nested blocks | Nested for loops | Nested iteration |
-| Block with side effects | Async functions | Your FastAPI async operations |
+| Block with side effects | Async functions | Async I/O (e.g. in FastAPI) |
 
 ## 💡 Python Philosophy vs Ruby Philosophy
 
@@ -348,7 +348,7 @@ for user in users:
 
 1. ✅ **For loops** (explicit, readable)
 2. ✅ **List comprehensions** (concise, functional)  
-3. ✅ **Async functions** (better for your FastAPI use case)
+3. ✅ **Async functions** (better for I/O-heavy code like FastAPI)
 4. ✅ **Generator functions** (memory efficient)
 
 **In FastAPI development, you'll find Python's explicit approach actually works better** because:

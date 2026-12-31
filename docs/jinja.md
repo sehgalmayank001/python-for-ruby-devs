@@ -118,7 +118,7 @@ A comprehensive guide to Jinja templating for developers familiar with ERB and L
 
 ### Custom Filters (Python functions)
 
-```python title="In your FastAPI app"
+```python title="Registering custom filters"
 from jinja2 import Environment
 
 
@@ -154,11 +154,11 @@ env.filters['slugify'] = slugify_filter
 {% if user is premium_member %}    {# Custom boolean test #}
 ```
 
-## 5. Configuration Files (Your Use Case)
+## 5. Configuration Files
 
 ### Database Configuration with Jinja
 
-```yaml title="database.yml - Your current pattern"
+```yaml title="database.yml"
 development:
 database: "{{ DB_NAME | default('app_development') }}"
 username: "{{ DB_USERNAME | default('postgres') }}"
@@ -401,5 +401,3 @@ qualname = sqlalchemy.engine
 3. **None vs undefined**: Python's `None` behaves differently than Ruby's `nil`
 
 4. **Filter chaining**: Filters are applied left-to-right: `{{ value|filter1|filter2 }}`
-
-This should give you a solid foundation for using Jinja in your FastAPI project, building on your existing templating knowledge!

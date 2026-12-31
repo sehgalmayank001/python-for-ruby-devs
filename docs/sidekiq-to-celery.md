@@ -12,9 +12,9 @@
 | **sidekiq-scheduler**                   | **celery-beat**                                                             | Scheduled tasks       |
 | `include Sidekiq::Job`                  | `@app.task`                                                                 | Task definition       |
 
-## Current Project Analysis
+## The Example App
 
-Based on your current setup, here's what needs to be migrated:
+The rest of this guide migrates this example Sidekiq setup:
 
 ### Sidekiq Configuration (config/sidekiq.yml)
 
@@ -38,7 +38,7 @@ expire_old_reports:
   queue: weekly_reports
 ```
 
-### Current Worker Patterns
+### Workers
 
 ```ruby
 class AudioTranscriptionWorker < BaseWorker
@@ -89,7 +89,7 @@ your_python_project/
 │   ├── audio_tasks.py     # Audio processing tasks
 │   ├── message_tasks.py   # Message processing tasks
 │   └── report_tasks.py    # Report-related tasks
-├── services/              # Service classes (similar to your current structure)
+├── services/              # Service classes (like app/services/ in Rails)
 ├── pyproject.toml
 └── uv.lock
 ```
@@ -110,7 +110,7 @@ app.config_from_object('celeryconfig')
 app.autodiscover_tasks([
   'tasks.audio_tasks',          # AudioTranscriptionWorker, etc.
   'tasks.message_tasks',        # EmbeddingGenerationWorker, MessageArchiveWorker
-  'tasks.report_tasks',         # All your report-related workers
+  'tasks.report_tasks',         # Report-related workers
   'tasks.oneoff_tasks',         # One-off processing tasks
 ])
 """
@@ -237,11 +237,11 @@ result_backend = os.environ.get('REDIS_URL', 'redis://localhost:6379/0')
 # Worker settings (replaces :concurrency: 4)
 worker_concurrency = 4
 worker_prefetch_multiplier = 1
-# Queue configuration (replaces your queue setup)
+# Queue configuration (replaces :queues: in sidekiq.yml)
 task_default_queue = 'default'  # Like Sidekiq's default queue
 task_queues = (
   Queue('default'),
-  Queue('message_processing'),  # Replaces your [ message_processing, 2 ] priority
+  Queue('message_processing'),  # Replaces the [ message_processing, 2 ] weight
   Queue('notifications'),
   Queue('oneoffs'),
   Queue('message_updates'),
@@ -249,7 +249,7 @@ task_queues = (
 )
 """
 DETAILED EXPLANATION: Queue Configuration & Priority Handling
-Your current Sidekiq setup (config/sidekiq.yml):
+The example Sidekiq setup (config/sidekiq.yml):
   :queues:
     - default                    # Standard priority
     - [ message_processing, 2 ]  # High priority (weight 2)
@@ -265,15 +265,15 @@ Method 1: Worker-level queues (queue order doesn't set priority)
   celery -A celery_app worker -Q message_processing,default,notifications,oneoffs
 Method 2: Message-level priority (within same queue)
   task.apply_async(args=[...], priority=0)  # Redis: 0-9, lower = more priority (needs queue_order_strategy='priority')
-Method 3: Separate workers for high-priority queues (RECOMMENDED for your setup)
+Method 3: Separate workers for high-priority queues (RECOMMENDED for this example)
   # Dedicated high-priority worker (replaces weight 2 behavior)
   celery -A celery_app worker -Q message_processing --concurrency=4 --hostname=priority-worker@%h
   # General worker for other queues
   celery -A celery_app worker -Q default,notifications,oneoffs,message_updates,weekly_reports --concurrency=2
-Your migration strategy:
-Since your message_processing queue had weight 2, we'll use Method 3 to ensure
+Migration strategy:
+Since the message_processing queue had weight 2, use Method 3 to ensure
 audio transcription and high-priority tasks get dedicated processing power.
-Startup commands to replace your Sidekiq setup:
+Startup commands to replace the Sidekiq setup:
   # High-priority worker (replaces weight 2 behavior)
   celery -A celery_app worker -Q message_processing --concurrency=2 --loglevel=info &
   # General worker for standard queues
@@ -312,7 +312,7 @@ enable_utc = True
 # Monitoring (equivalent to Sidekiq Web UI)
 worker_send_task_events = True
 task_send_sent_event = True
-# Security (equivalent to your SSL settings)
+# Security (equivalent to Sidekiq's Redis SSL settings)
 broker_use_ssl = {
   'ssl_cert_reqs': ssl.CERT_REQUIRED,
   'ssl_ca_certs': None,
@@ -699,17 +699,17 @@ calculate_billing.apply_async(
 
 ## 6. Service Integration Patterns
 
-### Maintaining Your Service Architecture
+### Keeping Service Objects
 
 ```python title="services/audio/process_transcription_service.py"
 class ProcessTranscriptionService:
-  """Keep your existing service structure"""
+  """Keep the existing service structure"""
 
   @classmethod
   def call(cls, audio_data, user_id, audio_format,
            output_audio_format, send_audio_file=False,
            is_retry_exhausted=False):
-      """Your existing service logic"""
+      """Existing service logic"""
       instance = cls(
           audio_data=audio_data,
           user_id=user_id,
@@ -792,7 +792,7 @@ COPY . .
 CMD ["celery", "-A", "celery_app", "worker", "--loglevel=info"]
 ```
 
-### Docker Compose (Replaces your current setup)
+### Docker Compose (Replaces the Sidekiq setup)
 
 ```yaml title="docker-compose.yml"
 services:
@@ -837,7 +837,7 @@ services:
       - REDIS_URL=redis://redis:6379/0
 ```
 
-### Process Management (Replaces your current process setup)
+### Process Management (Replaces the Sidekiq processes)
 
 ```bash title="Start Celery worker (replaces bundle exec sidekiq)"
 celery -A celery_app worker --loglevel=info --concurrency=4
@@ -947,7 +947,7 @@ def test_task_integration(celery_app):
 ### Queue Priority Handling
 
 ```python
-# Your current setup has message_processing with priority 2
+# The example setup has message_processing with weight 2
 # In Celery, handle this with routing (in celeryconfig.py):
 from kombu import Queue
 task_routes = {
@@ -973,12 +973,10 @@ task_queues = (
 
 ### Memory and Performance Optimization
 
-```python title="Equivalent to your concurrency: 4 setting"
+```python title="Equivalent to :concurrency: 4"
 app.conf.worker_concurrency = 4
 app.conf.worker_prefetch_multiplier = 1  # Equivalent to fair dispatching
-# For memory management (like your MemoryMonitoringMiddleware)
+# For memory management (like a memory-monitoring Sidekiq middleware)
 app.conf.worker_max_tasks_per_child = 1000  # Restart worker after N tasks
 app.conf.worker_max_memory_per_child = 200000  # Restart if memory exceeds limit (KB)
 ```
-
-This migration guide maintains your current architecture while moving from Sidekiq to Celery. The service-based approach you're using translates well to Python, and the queue/scheduling patterns map directly to Celery's features.

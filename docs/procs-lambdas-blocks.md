@@ -1,6 +1,6 @@
 # Procs, Lambdas and Blocks
 
-- **Great question!** Python has **some** of these concepts but they work differently than Ruby. Here's the breakdown:
+Python has **some** of these concepts, but they work differently than in Ruby.
 
 ## 🔥 Lambda: Ruby vs Python
 
@@ -75,7 +75,7 @@ def process_user(user):
 
 <div markdown>
 
-- {{embed [Stabby Lambda](stabby-lambda.md)}}
+- See also: [Stabby Lambda](stabby-lambda.md)
 
 </div>
 
@@ -196,7 +196,7 @@ for user in users:
   process_user(user)
 ```
 
-- {{embed [Multiline Blocks](multiline-blocks.md)}}
+- See also: [Multiline Blocks](multiline-blocks.md)
 
 ## ⚡ Yield: Completely Different!
 
@@ -337,7 +337,7 @@ def with_database():
 with with_database() as db:
   db.query("SELECT * FROM users")
 
-# Or in your FastAPI code:
+# Or as a FastAPI dependency:
 async def get_db():
   async with async_session_maker() as session:
       try:
@@ -350,14 +350,12 @@ async def get_db():
 
 </div>
 
-## 🎯 In Your FastAPI Codebase
-
-Looking at your actual code patterns:
+## 🎯 In FastAPI
 
 ### Instead of Ruby Blocks:
 
 ```python
-# Your FastAPI dependency injection (replaces many Ruby block patterns)
+# FastAPI dependency injection (replaces many Ruby block patterns)
 @router.get("/users")
 async def get_users(
   db: Annotated[AsyncSession, Depends(get_db)],          # Dependency injection
@@ -370,7 +368,7 @@ async def get_users(
 
 ### List Processing:
 
-```python title="Your Pydantic validation (replaces Ruby block validation)"
+```python title="Pydantic validation (replaces Ruby block validation)"
 class UserCreateRequest(BaseModel):
   email: EmailStr
   full_name: str = Field(..., min_length=1, max_length=255)
@@ -381,9 +379,9 @@ class UserCreateRequest(BaseModel):
       return sanitize_text_input(v, max_length=255)
 ```
 
-### Async Generators (Your WebSocket code probably uses these):
+### Async Generators (common in WebSocket code):
 
-```python title="Your chat/WebSocket streaming"
+```python title="Chat/WebSocket streaming"
 async def stream_ai_response(message: str):
   async for chunk in ai_client.stream_completion(message):
       yield chunk  # Generator yield (not Ruby yield!)
@@ -417,4 +415,4 @@ Python **doesn't have Ruby's flexible block syntax**, but achieves similar resul
 - ✅ **Dependency injection** (FastAPI pattern)
 ✅ **Generators** (for streaming/lazy evaluation)
 
-**In your FastAPI codebase, you'll rarely miss Ruby blocks** because FastAPI's patterns (dependency injection, Pydantic validation, async/await) solve the same problems differently.
+**In FastAPI, you'll rarely miss Ruby blocks** because its patterns (dependency injection, Pydantic validation, async/await) solve the same problems differently.

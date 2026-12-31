@@ -99,7 +99,7 @@ Python has explicit boolean type:
 ```python title="Boolean values"
 true_value = True
 false_value = False
-# Truthiness (similar to Ruby)
+# Truthiness (NOT like Ruby: there only false and nil are falsy; 0, "", [] and {} are truthy)
 falsy_values = [False, None, 0, 0.0, "", [], (), {}]
 truthy_values = [True, 1, 2.5, "hello", [1, 2], (1, 2), {"key": "value"}]
 # Boolean operations

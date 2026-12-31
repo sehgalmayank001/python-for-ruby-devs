@@ -1,6 +1,6 @@
 # Stabby Lambda
 
-**You're absolutely right!** Ruby has the **"stabby lambda"** syntax with `->`. I should have included that!
+Ruby's **"stabby lambda"** (`->`) creates a function. Python has `->` too, but there it is only a type hint.
 
 ## 🗡️ Ruby Lambda Syntaxes
 
@@ -10,7 +10,7 @@
 # 1. Traditional lambda
 square1 = lambda { |x| x * x }
 
-# 2. Stabby lambda (->)  ← You're thinking of this!
+# 2. Stabby lambda (->)
 square2 = ->(x) { x * x }
 
 # 3. Short stabby lambda (no parentheses)
@@ -122,7 +122,7 @@ def square(x: int) -> int:  # -> means "returns int"
 result = square(5)          # Regular function call
 ```
 
-## 🎯 In Your FastAPI Context
+## 🎯 In FastAPI
 
 <div class="grid side-by-side" markdown>
 
@@ -258,11 +258,7 @@ field_valid = API_VALIDATORS['email'](user_input)
 
 ## 💡 Key Takeaway
 
-**You're absolutely right** - Ruby's `->` stabby lambda syntax is very common and I should have mentioned it!
-
 **Ruby:** `->` creates lambdas (concise, powerful)  
 **Python:** `->` indicates return types (documentation, type hints)
 
 **Both languages achieve similar results, but Ruby's `->` is for creating functions, while Python's `->` is for describing functions.**
-
-Thanks for the correction! 🎯

@@ -204,6 +204,7 @@ def fix_prose(line: str) -> str:
         name = m.group(1)
         slug = TITLE_TO_SLUG.get(name.lower())
         return f"[{name}]({slug}.md)" if slug else name
+    line = re.sub(r"\{\{embed (\[\[[^\]]+\]\])\s*\}\}", r"See also: \1", line)  # Logseq page embed
     line = re.sub(r"\[\[([^\]]+)\]\]", link, line)
     return line
 
